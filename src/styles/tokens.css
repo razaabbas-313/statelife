@@ -1,0 +1,31 @@
+/* ==========================================================================
+   Shared design tokens: used by BOTH the demo website and the /admin dashboard
+   so the whole system looks like one product. Change a value here, it changes everywhere.
+   ========================================================================== */
+:root{
+  /* brand */
+  --primary:#0757A6; --navy:#07346B; --soft:#EFF6FC; --gold:#D3A34D; --gold-dark:#8a6420;
+  /* text + lines */
+  --text:#172B4D; --muted:#4a5d7a; --line:#dbe6f2; --white:#fff;
+  /* status */
+  --ok:#12805c; --warn:#b7791f; --bad:#c0392b; --hot:#e0592a; --wa:#128c4a;
+  /* shape */
+  --radius:20px; --radius-md:14px; --radius-pill:999px;
+  /* depth */
+  --shadow:0 1px 2px rgba(7,52,107,.06),0 10px 30px -12px rgba(7,52,107,.18);
+  --shadow-lg:0 2px 4px rgba(7,52,107,.06),0 24px 50px -20px rgba(7,52,107,.35);
+  --ring:0 0 0 4px rgba(7,87,166,.15);
+  /* type */
+  --font:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+
+::selection{background:rgba(211,163,77,.35);color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:6px}
+
+/* Slim custom scrollbars everywhere (page, menus, dialogs, tables, text boxes) */
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:var(--soft)}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#2f84d6,var(--primary));border-radius:99px;border:2px solid var(--soft)}
+::-webkit-scrollbar-thumb:hover{background:var(--navy)}
+::-webkit-scrollbar-corner{background:var(--soft)}
+@supports (-moz-appearance:none){*{scrollbar-width:thin;scrollbar-color:var(--primary) var(--soft)}}

@@ -1,3 +1,4 @@
+import "./styles/tokens.css";
 import "./styles/main.css";
 import { agent, official } from "./config/agent.js";
 import { takafulPlans, articles, faqs, faqCategories, finder, stats, products } from "./data/content.js";
@@ -423,7 +424,7 @@ const advisor = () => {
 };
 
 const how = () => `
-<section id="how" class="section section-soft">
+<section id="how" class="section">
   <div class="container">
     <div class="section-head reveal"><p class="kicker">How It Works</p><h2>Three calm steps to an informed decision</h2></div>
     <ol class="timeline">
@@ -576,7 +577,7 @@ ${agent.demoMode ? `<dialog id="demo-dialog" class="demo-dialog" aria-labelledby
 <div class="toast" id="toast" role="status" aria-live="polite"></div>`;
 
 document.getElementById("app").innerHTML =
-  header() + `<main id="main">` + hero() + solutions() + why() + statsBanner() + productRange() + takaful() + plans() + platinum() + ctaBand("Not sure which plan fits your family?", "Talk it through with " + firstName + ". It's free, and there's no obligation.", "Not sure yet") + finderSec() + advisor() + testimonials() + how() + premium() + education() + faqSec() + policyholder() + contactSec() + `</main>` + footer();
+  header() + `<main id="main">` + hero() + advisor() + solutions() + finderSec() + how() + why() + statsBanner() + takaful() + plans() + platinum() + productRange() + testimonials() + ctaBand("Not sure which plan fits your family?", "Talk it through with " + firstName + ". It's free, and there's no obligation.", "Not sure yet") + premium() + education() + faqSec() + policyholder() + contactSec() + `</main>` + footer();
 
 /* ======================= BEHAVIOUR ======================= */
 
