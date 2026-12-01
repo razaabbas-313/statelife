@@ -11,6 +11,7 @@ const initials = (n) => n.trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join(
 const I = {
   copy: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>',
   ext: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></svg>',
+  trash: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',
   plus: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
   up: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg>',
   down: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M6 10l6 6 6-6M4 20h16"/></svg>',
@@ -194,7 +195,8 @@ function renderTable() {
       <td class="c-who"><div class="who"><div class="av">${l.photo_url ? `<img src="${esc(l.photo_url)}" alt="" onerror="this.remove()">` : esc(initials(l.name))}</div><div><strong>${esc(l.name)}</strong><small>${esc([l.city, l.whatsapp && "+" + l.whatsapp].filter(Boolean).join(" · ") || "No contact details")}</small></div></div></td>
       <td class="c-link"><div class="linkcell"><code>${esc(shortLink(l))}</code>
         <button class="btn btn-ghost btn-sm" data-copy="${l.id}" title="Copy link" aria-label="Copy link for ${esc(l.name)}">${I.copy}</button>
-        <a class="btn btn-ghost btn-sm" href="${esc(linkOf(l))}" target="_blank" rel="noopener" title="Preview (not counted as a view)" aria-label="Preview ${esc(l.name)}'s site">${I.ext}</a></div></td>
+        <a class="btn btn-ghost btn-sm" href="${esc(linkOf(l))}" target="_blank" rel="noopener" title="Preview (not counted as a view)" aria-label="Preview ${esc(l.name)}'s site">${I.ext}</a>
+        <button class="btn btn-danger btn-sm" data-del="${l.id}" title="Delete lead" aria-label="Delete ${esc(l.name)}">${I.trash}</button></div></td>
       <td data-l="Pipeline"><select class="st" data-status="${l.id}" aria-label="Status for ${esc(l.name)}">${STATUSES.map(([v, t]) => `<option value="${v}" ${l.status === v ? "selected" : ""}>${t}</option>`).join("")}</select></td>
       <td data-l="Engagement"><span class="badge b-${e.key}">${e.label}</span>${l.last_action ? `<br><small class="muted">${esc(ACT[l.last_action] || "")}</small>` : ""}</td>
       <td data-l="Views" class="num">${l.views || "—"}</td>

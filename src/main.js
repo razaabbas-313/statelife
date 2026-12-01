@@ -1,6 +1,6 @@
 import "./styles/main.css";
 import { agent, official } from "./config/agent.js";
-import { takafulPlans, articles, faqs, finder, stats, products } from "./data/content.js";
+import { takafulPlans, articles, faqs, faqCategories, finder, stats, products } from "./data/content.js";
 import { esc, icon, waIcon, waLink, waDigits, normalisePkMobile, validName } from "./lib/util.js";
 import { getLead, applyLead } from "./lib/lead.js";
 import { track, startTracking } from "./lib/track.js";
@@ -93,6 +93,7 @@ const hero = () => `
   <div class="hero-pattern" aria-hidden="true"></div>
   <div class="container hero-grid">
     <div class="hero-copy reveal">
+      ${getLead() ? `<p class="hero-for"><span class="hf-star" aria-hidden="true">✦</span> Prepared exclusively for <strong>${esc(agent.name)}</strong>${agent.officeLocation ? ` <span class="hf-city">· ${esc(agent.officeLocation)}</span>` : ""}</p>` : ""}
       <p class="eyebrow"><span class="dot"></span>${esc(affiliation)}</p>
       <h1>Secure Your Family's Tomorrow, <em>Starting Today.</em></h1>
       <p class="hero-ur">${UR("اپنے خاندان کا کل محفوظ بنائیں، آج ہی سے۔")}</p>
@@ -469,13 +470,25 @@ const education = () => `
 const faqSec = () => `
 <section id="faq" class="section">
   <div class="container narrow">
-    <div class="section-head reveal"><p class="kicker">FAQs</p><h2>Frequently asked questions</h2></div>
-    <div class="accordion reveal">
+    <div class="section-head reveal"><p class="kicker">FAQs</p><h2>Frequently asked questions</h2><p>Quick, plain-language answers${getLead() ? ` for ${esc(firstName)} and the families ${esc(firstName)} advises` : ""}. Tap a question to open it.</p></div>
+    <div class="faq-tools reveal">
+      <label class="faq-search">${icon("search")}<span class="sr">Search the FAQs</span><input id="faq-q" type="search" placeholder="Search questions, e.g. nominee, premium, claim…" autocomplete="off" /></label>
+      <div class="faq-cats" id="faq-cats" role="group" aria-label="FAQ topics">
+        <button type="button" class="faq-cat" data-cat="" aria-pressed="true">All</button>
+        ${faqCategories.map((c) => `<button type="button" class="faq-cat" data-cat="${esc(c)}" aria-pressed="false">${esc(c)}</button>`).join("")}
+      </div>
+    </div>
+    <div class="accordion reveal" id="faq-list">
       ${faqs(agent.name, official).map((f, i) => `
-      <div class="acc-item">
+      <div class="acc-item" data-cat="${esc(f.cat)}" data-text="${esc((f.q + " " + f.a.replace(/<[^>]+>/g, "")).toLowerCase())}">
         <h3><button class="acc-btn" id="acc-b${i}" aria-expanded="false" aria-controls="acc-p${i}">${esc(f.q)}<span class="acc-ic">${icon("plus")}</span></button></h3>
         <div class="acc-panel" id="acc-p${i}" role="region" aria-labelledby="acc-b${i}"><div><p>${f.a}</p></div></div>
       </div>`).join("")}
+      <p class="faq-empty" id="faq-empty" hidden>No questions match that search. Try another word, or ask ${esc(firstName)} directly below.</p>
+    </div>
+    <div class="faq-cta reveal">
+      <div><strong>Still have a question?</strong><span>Ask ${esc(firstName)} directly. It's free and there's no obligation.</span></div>
+      <button class="btn btn-gold" type="button" data-discuss="A question about insurance or Takaful">Ask ${esc(firstName)} ${icon("arrow")}</button>
     </div>
   </div>
 </section>`;
@@ -631,6 +644,30 @@ $$(".acc-btn").forEach((b) => b.addEventListener("click", () => {
   b.setAttribute("aria-expanded", String(!open));
   b.closest(".acc-item").classList.toggle("open", !open);
 }));
+
+/* --- FAQ search + topic filter --- */
+(() => {
+  const list = $("#faq-list"), q = $("#faq-q"), empty = $("#faq-empty");
+  if (!list || !q) return;
+  let cat = "";
+  const apply = () => {
+    const term = q.value.trim().toLowerCase();
+    let shown = 0;
+    $$(".acc-item", list).forEach((it) => {
+      const ok = (!cat || it.dataset.cat === cat) && (!term || it.dataset.text.includes(term));
+      it.hidden = !ok;
+      if (ok) shown++;
+    });
+    empty.hidden = shown > 0;
+  };
+  q.addEventListener("input", apply);
+  $("#faq-cats").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-cat]"); if (!b) return;
+    cat = b.dataset.cat;
+    $$(".faq-cat").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    apply();
+  });
+})();
 
 /* --- Articles dialog --- */
 const dlg = $("#article-dialog");
