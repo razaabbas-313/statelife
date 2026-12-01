@@ -31,7 +31,7 @@ export function applyLead(agent, lead) {
     "Details you type into the forms stay in your browser and are only used to prepare a message that you choose to send yourself. This demo link records basic visit activity (such as pages viewed and time spent) so we know it reached you.";
   agent.demoNotice = {
     title: `Assalam-o-Alaikum ${first}, this demo was made for you`,
-    text: `This is a preview of how your own advisor website could look, already filled in with your name${lead.city ? ", city" : ""} and contact details. It is a demonstration only. In the real website we add more features and refined styling, and we can customise anything you like: sections, colours, content and more.`,
+    text: `This is a preview of how your own advisor website could look, with your name on it. Everything else you see, such as contact details, photo and office information, is sample content for demonstration only. In the real website we add your actual details, more features and refined styling, and we can customise anything you like: sections, colours, content and more.`,
     button: "Show me my website",
   };
   return agent;

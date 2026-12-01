@@ -82,3 +82,10 @@ begin
 end $$;
 
 revoke all on function public.record_event(text, text, text, jsonb) from public, anon, authenticated;
+
+-- ------------------------------------------------ server permissions
+-- Newer Supabase projects don't auto-grant table access to service_role. The server needs it.
+grant usage on schema public to service_role;
+grant select, insert, update, delete on public.leads, public.events to service_role;
+grant usage, select on all sequences in schema public to service_role;
+grant execute on function public.record_event(text, text, text, jsonb) to service_role;

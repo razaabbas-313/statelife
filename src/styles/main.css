@@ -726,3 +726,11 @@ blockquote{margin:0 0 14px;font-size:1.02rem}
   .pcard-foot{padding:8px 0 0 22px;min-height:52px}
   .pcard-foot .link-btn{padding-bottom:12px}
 }
+
+/* ---- Custom slim scrollbars (page + every scrollable area: menus, dialogs, tables, text boxes) ---- */
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:#EFF6FC}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#2f84d6,#0757A6);border-radius:99px;border:2px solid #EFF6FC}
+::-webkit-scrollbar-thumb:hover{background:#07346B}
+::-webkit-scrollbar-corner{background:#EFF6FC}
+@supports (-moz-appearance:none){*{scrollbar-width:thin;scrollbar-color:#0757A6 #EFF6FC}}
