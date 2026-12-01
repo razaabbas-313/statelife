@@ -2,6 +2,11 @@ import "./styles/main.css";
 import { agent, official } from "./config/agent.js";
 import { takafulPlans, articles, faqs, finder, stats, products } from "./data/content.js";
 import { esc, icon, waIcon, waLink, waDigits, normalisePkMobile, validName } from "./lib/util.js";
+import { getLead, applyLead } from "./lib/lead.js";
+import { track, startTracking } from "./lib/track.js";
+
+// Personalised link (/ali-raza): fill the whole site with that lead's details before anything renders
+applyLead(agent, getLead());
 
 // Presenter preview: ?wa=923001234567 lets MarsevTech demo live WhatsApp with their own number (not stored)
 const qWa = waDigits(new URLSearchParams(location.search).get("wa"));
@@ -550,7 +555,7 @@ const footer = () => `
 </div>
 <div class="mbar" id="mbar">
   ${hasWA ? `<a class="mb-wa" href="${waLink(agent.whatsapp, `Hello ${agent.name}, I'd like to discuss my options.`)}" target="_blank" rel="noopener noreferrer">${waIcon} WhatsApp</a>` : `<a class="mb-alt" href="#finder">${icon("search")} Find my plan</a>`}
-  ${hasPhone ? `<a class="mb-call" href="tel:${agent.phone.replace(/[^d+]/g, "")}">${icon("phone")} Call</a>` : ""}
+  ${hasPhone ? `<a class="mb-call" href="tel:${agent.phone.replace(/[^\d+]/g, "")}">${icon("phone")} Call</a>` : ""}
   <a class="mb-main" href="#contact">Free Consultation</a>
 </div>
 <dialog id="article-dialog" aria-labelledby="dlg-title"><div class="dlg"><button class="dlg-close" aria-label="Close article" data-close>${icon("close")}</button><div id="dlg-body"></div></div></dialog>
@@ -699,6 +704,7 @@ form.addEventListener("submit", (e) => {
   const ok = Object.values(validators).map((fn) => fn()).every(Boolean);
   if (!ok) { form.querySelector('[aria-invalid="true"]').focus(); return; }
   const btn = $("#f-submit");
+  track("act_form");
   btn.classList.add("loading"); btn.disabled = true;
   setTimeout(() => {
     const msg = [
@@ -927,3 +933,6 @@ if (!reduceMotion && "IntersectionObserver" in window && counters.length) {
     $("#contact").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
   });
 })();
+
+/* --- Engagement tracking (only active on personalised lead links) --- */
+startTracking();

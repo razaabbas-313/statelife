@@ -64,3 +64,33 @@ Limitations: the category page's "Takaful Platinum Plus" link returned 404, so t
 
 ## Tested (Chrome, Playwright)
 Widths 320/375/768/1280: no horizontal overflow, zero console errors. Mobile menu, accordion, 4-step finder, message generation, form validation, WhatsApp link (with a number injected) and disabled state (without), article dialog, discuss-CTA prefill, Esc handling, production build.
+
+---
+
+# Personalised lead links + dashboard
+
+`/admin` is a password-protected dashboard. Add a lead (or import a CSV) and the site generates a personal link such as
+`https://yourdomain.com/ali-raza`. That link opens this demo already filled with the lead's name, city, WhatsApp, email and photo,
+and shows a personalised link preview (title + image) when pasted in WhatsApp/Facebook.
+Every visit is tracked and shown on the dashboard.
+
+**How it works:** `api/page.js` serves `index.html` with the lead's details inlined (`window.__LEAD__`), `src/lib/lead.js` applies them to the
+`agent` config, `src/lib/track.js` reports activity to `api/track.js`, and `admin.html` + `src/admin/` is the dashboard (`api/leads.js`, `api/import.js`, `api/auth.js`).
+Supabase stores leads + events; only the server (service-role key) can read them.
+
+## One-time setup
+1. **Supabase** (free): create a project -> SQL Editor -> paste and run `supabase/schema.sql`.
+2. **Vercel**: import the repo (Vite preset). Add environment variables (see `.env.example`):
+   `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` (Project Settings -> API -> *service_role*), `ADMIN_PASSWORD`, optional `SESSION_SECRET`.
+3. Deploy, open `https://<your-site>/admin`, sign in.
+4. Local testing needs the API routes: `npx vercel dev` (plain `npm run dev` shows the generic demo only).
+
+## What the dashboard tracks
+Opened? / how many views / time on site / how far they scrolled / which sections they reached / device + where they came from /
+**hot actions** (tapped WhatsApp, Call, Email, submitted the form, used the plan finder). Engagement levels: Not opened -> Opened -> Engaged (45s+ or 50%+ scroll) -> Hot (any action).
+Pipeline status (New / Link sent / Replied / Won / Lost) is set by you; "Send on WhatsApp" marks a lead as Link sent.
+Your own previews are never counted (signed-in admin => `__NOTRACK__`); bots and link-preview crawlers are ignored. Form text is never sent anywhere.
+
+## Notes
+- Slugs are readable (`ali-raza`, `ali-raza-2`). Anyone who guesses a name can open that demo, so keep private notes in the *Notes* field only (never exposed).
+- CSV columns: `name` (required), `whatsapp`, `city`, `email`, `photo`, `notes`. Up to 500 rows per import.
