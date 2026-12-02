@@ -1,5 +1,6 @@
 import "./styles/tokens.css";
 import "./styles/main.css";
+import "./styles/header.css";
 import { agent, official } from "./config/agent.js";
 import { takafulPlans, articles, faqs, faqCategories, finder, stats, products } from "./data/content.js";
 import { esc, icon, waIcon, waLink, waDigits, normalisePkMobile, validName } from "./lib/util.js";
@@ -41,23 +42,23 @@ const brandMark = (onDark = false) => agent.stateLifeLogo
   : logoMark;
 
 const navLinks = [
-  ["#home", "Home"], ["#advisor", "About Advisor"], ["#solutions", "Insurance Solutions"],
-  ["#illustration", "Premium Calculator"], ["#how", "How It Works"], ["#faq", "FAQs"], ["#contact", "Contact"],
+  ["#advisor", "About"], ["#solutions", "Solutions"], ["#illustration", "Calculator"],
+  ["#how", "How It Works"], ["#faq", "FAQs"], ["#contact", "Contact"],
 ];
 
 const header = () => `
 ${agent.demoMode ? `<div class="demo-bar" role="note">${esc(agent.demoBadge)}</div>` : ""}
-<header class="site-header" id="top">
-  <div class="container nav">
-    <a class="brand" href="#home" aria-label="${esc(agent.name)} — home">
+<header class="site-header hx" id="top">
+  <div class="container hx-in">
+    <a class="hx-brand" href="#home" aria-label="${esc(agent.name)} — home">
       ${brandMark()}
       <span class="brand-text"><strong>${esc(agent.name)}</strong><small>${esc(agent.roleShort)}</small></span>
     </a>
-    <nav id="site-nav" class="nav-links" aria-label="Main">
+    <nav id="site-nav" class="hx-links" aria-label="Main">
       <ul>${navLinks.map(([h, l]) => `<li><a href="${h}">${l}</a></li>`).join("")}</ul>
-      <a class="btn btn-gold nav-cta-mobile" href="#contact">Free Consultation</a>
+      <a class="btn btn-gold hx-menu-cta" href="#contact">Free Consultation</a>
     </nav>
-    <a class="btn btn-gold nav-cta" href="#contact">Free Consultation</a>
+    <a class="btn btn-gold hx-cta" href="#contact">Free Consultation</a>
     <button class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu">
       <span class="i-open">${icon("menu")}</span><span class="i-close">${icon("close")}</span>
     </button>
@@ -95,7 +96,7 @@ const hero = () => `
   <div class="hero-pattern" aria-hidden="true"></div>
   <div class="container hero-grid">
     <div class="hero-copy reveal">
-      ${getLead() ? `<p class="hero-for"><span class="hf-star" aria-hidden="true">✦</span> Prepared exclusively for <strong>${esc(agent.name)}</strong>${agent.officeLocation ? ` <span class="hf-city">· ${esc(agent.officeLocation)}</span>` : ""}</p>` : ""}
+      ${getLead() ? `<p class="hero-for"><span class="hf-star" aria-hidden="true">✦</span> Prepared exclusively for <strong>${esc(agent.name)}</strong></p>` : ""}
       <p class="eyebrow"><span class="dot"></span>${esc(affiliation)}</p>
       <h1>Secure Your Family's Tomorrow, <em>Starting Today.</em></h1>
       <p class="hero-ur">${UR("اپنے خاندان کا کل محفوظ بنائیں، آج ہی سے۔")}</p>
@@ -616,7 +617,7 @@ function setMenu(open) {
 menuBtn.addEventListener("click", () => setMenu(menuBtn.getAttribute("aria-expanded") !== "true"));
 nav.addEventListener("click", (e) => { if (e.target.closest("a")) setMenu(false); });
 addEventListener("keydown", (e) => { if (e.key === "Escape") setMenu(false); });
-matchMedia("(min-width: 1000px)").addEventListener("change", (m) => m.matches && setMenu(false));
+matchMedia("(min-width: 1100px)").addEventListener("change", (m) => m.matches && setMenu(false));
 
 /* --- Sticky header shadow --- */
 const hdr = $(".site-header");
@@ -630,14 +631,15 @@ if (!reduceMotion && "IntersectionObserver" in window) {
   $$(".reveal").forEach((el) => io.observe(el));
 }
 if ("IntersectionObserver" in window) {
-  const links = new Map($$(".nav-links ul a").map((a) => [a.getAttribute("href").slice(1), a]));
+  const links = new Map($$("#site-nav ul a").map((a) => [a.getAttribute("href").slice(1), a]));
   const so = new IntersectionObserver((es) => es.forEach((e) => {
-    if (e.isIntersecting && links.has(e.target.id)) {
+    if (e.isIntersecting && (links.has(e.target.id) || e.target.id === "home")) {
       links.forEach((a) => a.removeAttribute("aria-current"));
-      links.get(e.target.id).setAttribute("aria-current", "true");
+      links.get(e.target.id)?.setAttribute("aria-current", "true");
     }
   }), { rootMargin: "-45% 0px -50% 0px" });
   links.forEach((_, id) => { const s = document.getElementById(id); if (s) so.observe(s); });
+  so.observe(document.getElementById("home")); // back at the top: clear the highlight
 }
 
 /* --- Accordion --- */

@@ -8,11 +8,11 @@ const bands = (...list) => list.map(([from, to, rate]) => ({ from, to, rate }));
  * Bonus rates are per 1,000 sum assured per year; terminal is per 1,000 per year for `years`; loyalty is per 1,000 once.
  */
 export const PLANS = [
-  { id: "03/20", group: "Endowment", label: "Endowment (20 Years)", term: 20, bonus: { bands: bands([1, 5, 52], [6, 16, 117], [17, 20, 178]), terminal: { rate: 70, years: 10 }, loyalty: 200 } },
-  { id: "03/15", group: "Endowment", label: "Endowment (15 Years)", term: 15, bonus: { bands: bands([1, 5, 35], [6, 15, 98]), terminal: { rate: 70, years: 5 }, loyalty: 200 } },
-  { id: "03/10", group: "Endowment", label: "Endowment (10 Years)", term: 10, bonus: { bands: bands([1, 5, 21], [6, 10, 80]), loyalty: 200 } },
-  { id: "81/20", group: "Endowment", label: "Golden Endowment (20 Years)", term: 20, bonus: { bands: bands([1, 5, 52], [6, 16, 117], [17, 20, 178]), terminal: { rate: 70, years: 10 }, loyalty: 200 } },
-  { id: "PLATINUM", group: "Platinum", label: "Platinum (10 Years)", term: 10, bonus: { bands: bands([1, 5, 32], [6, 10, 120]), loyalty: 200, special: 0.5 } },
+  { id: "03/20", payYears: 20, group: "Endowment", label: "Endowment (20 Years)", term: 20, bonus: { bands: bands([1, 5, 52], [6, 16, 117], [17, 20, 178]), terminal: { rate: 70, years: 10 }, loyalty: 200 } },
+  { id: "03/15", payYears: 15, group: "Endowment", label: "Endowment (15 Years)", term: 15, bonus: { bands: bands([1, 5, 35], [6, 15, 98]), terminal: { rate: 70, years: 5 }, loyalty: 200 } },
+  { id: "03/10", payYears: 10, group: "Endowment", label: "Endowment (10 Years)", term: 10, bonus: { bands: bands([1, 5, 21], [6, 10, 80]), loyalty: 200 } },
+  { id: "81/20", payYears: 20, group: "Endowment", label: "Golden Endowment (20 Years)", term: 20, bonus: { bands: bands([1, 5, 52], [6, 16, 117], [17, 20, 178]), terminal: { rate: 70, years: 10 }, loyalty: 200 } },
+  { id: "PLATINUM", payYears: null, group: "Platinum", label: "Platinum (10 Years)", term: 10, bonus: { bands: bands([1, 5, 32], [6, 10, 120]), loyalty: 200, special: 0.5 } },
   { id: "TE20", group: "Takaful", label: "Takaful Endowment (20 Years)", term: 20, takaful: true, disabled: true, bonus: null },
   { id: "TE15", group: "Takaful", label: "Takaful Endowment (15 Years)", term: 15, takaful: true, disabled: true, bonus: null },
   { id: "TGOLD", group: "Takaful", label: "Takaful Golden Endowment", term: null, takaful: true, disabled: true, bonus: null },
@@ -23,7 +23,7 @@ const DISCOUNT_FROM = 300000, DISCOUNT = 0.5, POLICY_FEE = 100;
 
 export const rateFor = (planId, age) => RATES[age]?.[planId] ?? null;
 
-export function illustrate({ name, age, planId, sum }) {
+export function illustrate({ name, age, planId, sum, year = new Date().getFullYear() }) {
   const clean = String(name || "").trim();
   if (clean.length < 2) throw new Error("Please enter the client's name.");
   const a = Number(age), s = Number(sum);
@@ -57,8 +57,29 @@ export function illustrate({ name, age, planId, sum }) {
     bonus = { rows, total, maturity: s + total };
   }
 
+  // Plain-language outlook: premium spread out, pay vs get, and a timeline of the policy
+  const maturityYear = plan.term ? year + plan.term : null;
+  const outlook = {
+    perMonth: Math.round(premium / 12),
+    perDay: Math.round(premium / 365),
+    maturityYear,
+    ageAtMaturity: plan.term ? a + plan.term : null,
+    payYears: plan.payYears || null,
+    totalPaid: plan.payYears ? premium * plan.payYears : null,
+    timeline: [],
+  };
+  if (bonus && plan.term) {
+    outlook.timeline.push({ year, age: a, title: "Today", amount: s, caption: "life cover starts" });
+    let soFar = 0;
+    plan.bonus.bands.forEach((b, i) => {
+      soFar += bonus.rows[i].total;
+      if (b.to < plan.term) outlook.timeline.push({ year: year + b.to, age: a + b.to, title: `Year ${b.to}`, amount: soFar, caption: "bonus so far" });
+    });
+    outlook.timeline.push({ year: maturityYear, age: a + plan.term, title: "Maturity", amount: bonus.maturity, caption: "maturity value" });
+  }
+
   return {
-    name: clean, age: a, plan, sum: s, premium, discounted, bonus,
+    name: clean, age: a, plan, sum: s, premium, discounted, bonus, outlook,
   };
 }
 

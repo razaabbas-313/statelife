@@ -1,0 +1,55 @@
+/* Website navigation bar. Brand on the left, quiet text links with a gold underline, one call to action. */
+:root{--header-h:76px}
+.demo-bar{font-size:.74rem;padding:5px 16px;letter-spacing:.03em}
+
+.site-header.hx{background:#fff;backdrop-filter:none;border-bottom:1px solid var(--line)}
+.site-header.hx.scrolled{box-shadow:0 8px 24px -16px rgba(7,52,107,.4)}
+.hx .hx-in{display:flex;align-items:center;gap:28px;height:var(--header-h)}
+
+.hx .hx-brand{display:flex;align-items:center;gap:12px;margin-right:auto;min-width:0;text-decoration:none;color:var(--navy)}
+.hx .hx-brand .sl-logo{height:38px;width:auto}
+.hx .hx-brand .brand-sep{width:1px;height:30px;background:var(--line);flex:none}
+.hx .hx-brand .logo-mark{width:40px;height:40px;flex:none}
+.hx .hx-brand .brand-text{display:flex;flex-direction:column;line-height:1.25;min-width:0}
+.hx .hx-brand .brand-text strong{font-size:1.02rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hx .hx-brand .brand-text small{display:block;max-width:none;font-size:.72rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.hx-links ul{display:flex;gap:26px}
+.hx-links ul a{position:relative;display:block;padding:8px 0;color:var(--text);font-weight:600;font-size:.9rem;text-decoration:none;white-space:nowrap;transition:color .2s}
+.hx-links ul a::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;border-radius:2px;background:var(--gold);transform:scaleX(0);transition:transform .25s}
+.hx-links ul a:hover,.hx-links ul a[aria-current]{color:var(--primary)}
+.hx-links ul a:hover::after,.hx-links ul a[aria-current]::after{transform:scaleX(1)}
+.hx-links .hx-menu-cta{display:none}
+.hx .hx-cta{padding:10px 20px;font-size:.88rem;white-space:nowrap}
+.hx .menu-btn{display:none;background:#fff;border:1px solid var(--line);width:44px;height:44px;border-radius:12px}
+
+/* narrower laptops: drop the job title and tighten, before switching to the menu button */
+@media (min-width:1100px) and (max-width:1279px){
+  .hx .hx-in{gap:18px}
+  .hx-links ul{gap:18px}
+  .hx .hx-brand .brand-text small{display:none}
+}
+
+/* ---------- tablet and phone: menu button + drop-down panel ---------- */
+@media (max-width:1099px){
+  .hx .hx-in{gap:10px}
+  .hx .hx-cta{display:none}
+  .hx .menu-btn{display:grid;flex:none}
+  .hx-links{position:fixed;left:0;right:0;top:var(--header-h);bottom:0;overflow:auto;background:#fff;padding:8px 20px 28px;transform:translateY(-8px);opacity:0;visibility:hidden;transition:transform .25s,opacity .25s,visibility .25s}
+  .hx-links.open{transform:none;opacity:1;visibility:visible}
+  .hx-links ul{flex-direction:column;gap:0;max-width:560px;margin-inline:auto}
+  .hx-links ul a{display:flex;justify-content:space-between;align-items:center;padding:14px 4px;font-size:1.02rem;border-bottom:1px solid var(--line)}
+  .hx-links ul a::after{content:"\203A";position:static;height:auto;background:none;transform:none;color:var(--muted);font-size:1.4rem;line-height:1}
+  .hx-links .hx-menu-cta{display:flex;max-width:560px;margin:20px auto 0}
+}
+@media (min-width:720px) and (max-width:1099px){.hx .hx-cta{display:inline-flex}}
+@media (max-width:719px){
+  :root{--header-h:64px}
+  .hx .hx-brand{gap:9px}
+  .hx .hx-brand .sl-logo{height:30px}
+  .hx .hx-brand .brand-sep{height:24px}
+  .hx .hx-brand .brand-text strong{font-size:.96rem}
+  .hx .hx-brand .brand-text small{font-size:.68rem}
+}
+.hx .hx-brand .sl-logo,.hx .hx-brand .brand-sep{display:block}
+@media (max-width:359px){.hx .hx-brand .sl-logo,.hx .hx-brand .brand-sep{display:none}}

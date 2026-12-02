@@ -725,7 +725,6 @@ blockquote{margin:0 0 14px;font-size:1.02rem}
 .hero-for{display:inline-flex;align-items:center;gap:8px;margin:0 0 14px;padding:7px 16px;border-radius:999px;background:linear-gradient(90deg,rgba(211,163,77,.28),rgba(211,163,77,.10));border:1px solid rgba(211,163,77,.55);color:#fff3d6;font-size:.9rem;font-weight:600;max-width:100%}
 .hero-for strong{color:#fff;font-weight:800}
 .hero-for .hf-star{color:var(--gold)}
-.hero-for .hf-city{opacity:.85;font-weight:500}
 
 /* ---- FAQ tools ---- */
 .faq-tools{display:grid;gap:14px;margin-bottom:22px}

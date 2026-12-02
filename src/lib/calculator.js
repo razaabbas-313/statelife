@@ -84,6 +84,7 @@ function resultView(r, title, agent, card) {
         <div><dt>Sum assured</dt><dd>${rs(r.sum)}</dd></div>
         <div class="hl"><dt>Annual premium (approx.)</dt><dd>${rs(r.premium)}</dd></div>
       </dl>
+      <p class="ill-spread">That is about <strong>${rs(r.outlook.perMonth)}</strong> a month, or <strong>${rs(r.outlook.perDay)}</strong> a day <small>(yearly premium divided up, for comparison only)</small></p>
 
       <h4><span>1</span> ${r.bonus ? "Bonus schedule and maturity" : "Benefits"}</h4>
       ${r.bonus ? `
@@ -93,11 +94,19 @@ function resultView(r, title, agent, card) {
           <tr class="ill-tr-total"><td>Total bonuses</td><td></td><td>${rs(r.bonus.total)}</td></tr>
           <tr class="ill-tr-total"><td>Sum assured</td><td></td><td>${rs(r.sum)}</td></tr></tbody>
       </table>
-      <div class="ill-maturity"><span>Illustrated maturity value</span><strong>${rs(r.bonus.maturity)}</strong></div>
+      <div class="ill-maturity"><span>Illustrated maturity value${r.outlook.maturityYear ? ` in ${r.outlook.maturityYear}, at age ${r.outlook.ageAtMaturity}` : ""}</span><strong>${rs(r.bonus.maturity)}</strong></div>
       <p class="ill-note">Current bonus rates are used. Future bonuses depend on future actuarial valuation and are not guaranteed.</p>`
       : `<p class="ill-note">Bonus figures are not shown for this plan.</p>`}
 
-      <h4><span>2</span> Your family's protection</h4>
+      ${r.outlook.timeline.length ? `
+      <h4><span>2</span> ${r.outlook.totalPaid ? "What you pay and what you get" : "Your policy timeline"}</h4>
+      ${r.outlook.totalPaid ? `<div class="ill-payget">
+        <div><small>You pay over ${r.outlook.payYears} years (approx.)</small><strong>${rs(r.outlook.totalPaid)}</strong></div>
+        <div class="get"><small>You could receive at maturity</small><strong>${rs(r.bonus.maturity)}</strong></div>
+      </div>` : ""}
+      <ol class="ill-line">${r.outlook.timeline.map((p) => `<li><b>${p.title}</b><small>${p.year} · age ${p.age}</small><strong>${rs(p.amount)}</strong><em>${p.caption}</em></li>`).join("")}</ol>` : ""}
+
+      <h4><span>${r.outlook.timeline.length ? 3 : 2}</span> Your family's protection</h4>
       <div class="ill-cover">
         <div><small>On death during the term</small><strong>${rs(r.sum)}</strong><p>Sum assured${r.bonus ? " plus bonuses" : ""}, as per policy terms</p></div>
         <div><small>On accidental death</small><strong>${rs(r.sum * 2)}</strong><p>Only with the ADB rider at extra premium</p></div>
@@ -108,7 +117,7 @@ function resultView(r, title, agent, card) {
     <footer class="ill-foot">
       <div class="ill-who">
         ${card.photo ? `<img src="${esc(card.photo)}" alt="" />` : `<span class="ill-av">${esc(card.initials)}</span>`}
-        <div><strong>${esc(card.name)}</strong><em>${esc(card.role)}</em></div>
+        <div><b>Your insurance advisor</b><strong>${esc(card.name)}</strong><em>${esc(card.role)}</em></div>
       </div>
       <ul class="ill-contact">
         ${card.phone ? `<li>${icon("phone")}<a href="tel:${esc(card.phone.split(" ").join(""))}">${esc(card.phone)}</a></li>` : ""}
