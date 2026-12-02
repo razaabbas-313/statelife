@@ -11,13 +11,10 @@ const comma = (v) => (v ? Number(v).toLocaleString("en-US") : "");
 
 /** Everything the agent uses to market themselves, taken from the (personalised) site config. */
 function advisorCard(agent) {
-  const slug = window.__LEAD__?.slug;
   const wa = waDigits(agent.whatsapp);
   return {
     name: agent.name, initials: agent.initials, role: agent.role, photo: agent.photo,
-    phone: agent.phone || (wa ? "+" + wa : ""), whatsapp: wa, email: agent.email, city: agent.officeLocation,
-    website: slug ? `${location.host}/${slug}` : "", websiteUrl: slug ? `${location.origin}/${slug}` : "",
-    services: agent.services.map((s) => s.title.replace("Child Education & Marriage Planning", "Child Education & Marriage")),
+    phone: agent.phone || (wa ? "+" + wa : ""), email: agent.email, address: agent.officeLocation,
   };
 }
 
@@ -59,7 +56,6 @@ export const calculatorSection = (agent) => `
 </section>`;
 
 function resultView(r, title, agent, card) {
-  const contact = (label, value, href) => value ? `<li><small>${label}</small>${href ? `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(value)}</a>` : `<span>${esc(value)}</span>`}</li>` : "";
   const date = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
   return `
   <div class="ill-toolbar">
@@ -112,31 +108,16 @@ function resultView(r, title, agent, card) {
     <footer class="ill-foot">
       <div class="ill-who">
         ${card.photo ? `<img src="${esc(card.photo)}" alt="" />` : `<span class="ill-av">${esc(card.initials)}</span>`}
-        <div><strong>${esc(card.name)}</strong><em>${esc(card.role)}</em><p>Plan your family's future with confidence.<br>Free, no-obligation consultation.</p></div>
-      </div>
-      <div class="ill-cta">
-        ${card.phone ? `<a class="btn btn-gold" href="tel:${esc(card.phone.replace(/[^\d+]/g, ""))}">${icon("phone")} Call</a>` : ""}
-        ${card.whatsapp ? `<a class="btn btn-wa" href="https://wa.me/${esc(card.whatsapp)}" target="_blank" rel="noopener noreferrer">${waIcon} WhatsApp</a>` : ""}
+        <div><strong>${esc(card.name)}</strong><em>${esc(card.role)}</em></div>
       </div>
       <ul class="ill-contact">
-        ${contact("Phone", card.phone, card.phone && "tel:" + card.phone.replace(/[^\d+]/g, ""))}
-        ${contact("WhatsApp", card.whatsapp && "+" + card.whatsapp, card.whatsapp && "https://wa.me/" + card.whatsapp)}
-        ${contact("Email", card.email, card.email && "mailto:" + card.email)}
-        ${contact("City", card.city)}
-        ${contact("Website", card.website, card.websiteUrl)}
+        ${card.phone ? `<li>${icon("phone")}<a href="tel:${esc(card.phone.split(" ").join(""))}">${esc(card.phone)}</a></li>` : ""}
+        ${card.email ? `<li>${icon("mail")}<a href="mailto:${esc(card.email)}">${esc(card.email)}</a></li>` : ""}
+        ${card.address ? `<li>${icon("pin")}<span>${esc(card.address)}</span></li>` : ""}
       </ul>
-      <p class="ill-services">${card.services.map((s) => `<span>${esc(s)}</span>`).join("")}</p>
     </footer>
   </article>`;
 }
-
-const summary = (r, title, card) => [
-  `${r.plan.takaful ? "Takaful" : "Policy"} illustration for ${title} ${r.name}`,
-  `Plan: ${r.plan.label}`, `Age: ${r.age}`, `Sum assured: ${rs(r.sum)}`, `Annual premium (approx.): ${rs(r.premium)}`,
-  r.bonus ? `Illustrated maturity (current bonus rates, not guaranteed): ${rs(r.bonus.maturity)}` : null,
-  "", `Your advisor: ${card.name}`, card.phone ? `Call / WhatsApp: ${card.phone}` : null, card.websiteUrl || null,
-  "", "Estimate only, not an official State Life document.",
-].filter((x) => x !== null).join("\n");
 
 /** Loads an image as a PNG data URL for the PDF; `round` crops it to a circle. Resolves null if it can't. */
 const toDataUrl = (src, round = false) => new Promise((done) => {

@@ -18,8 +18,6 @@ const hasPhone = !!agent.phone.trim();
 const hasEmail = !!agent.email.trim();
 const affiliation = agent.verifiedAffiliation || agent.affiliationLabelWhenUnverified;
 const firstName = agent.name.split(" ")[0];
-// The advisor's uploaded profile photo as a small round avatar ("" when there is no photo)
-const avatar = (cls) => (agent.photo ? `<img class="ava ${cls}" src="${esc(agent.photo)}" alt="" />` : "");
 
 // ---- Theme from config ----
 const t = agent.theme;
@@ -53,7 +51,6 @@ ${agent.demoMode ? `<div class="demo-bar" role="note">${esc(agent.demoBadge)}</d
   <div class="container nav">
     <a class="brand" href="#home" aria-label="${esc(agent.name)} — home">
       ${brandMark()}
-      ${avatar("ava-nav")}
       <span class="brand-text"><strong>${esc(agent.name)}</strong><small>${esc(agent.roleShort)}</small></span>
     </a>
     <nav id="site-nav" class="nav-links" aria-label="Main">
@@ -98,7 +95,7 @@ const hero = () => `
   <div class="hero-pattern" aria-hidden="true"></div>
   <div class="container hero-grid">
     <div class="hero-copy reveal">
-      ${getLead() ? `<p class="hero-for">${avatar("ava-hero") || `<span class="hf-star" aria-hidden="true">✦</span>`} Prepared exclusively for <strong>${esc(agent.name)}</strong>${agent.officeLocation ? ` <span class="hf-city">· ${esc(agent.officeLocation)}</span>` : ""}</p>` : ""}
+      ${getLead() ? `<p class="hero-for"><span class="hf-star" aria-hidden="true">✦</span> Prepared exclusively for <strong>${esc(agent.name)}</strong>${agent.officeLocation ? ` <span class="hf-city">· ${esc(agent.officeLocation)}</span>` : ""}</p>` : ""}
       <p class="eyebrow"><span class="dot"></span>${esc(affiliation)}</p>
       <h1>Secure Your Family's Tomorrow, <em>Starting Today.</em></h1>
       <p class="hero-ur">${UR("اپنے خاندان کا کل محفوظ بنائیں، آج ہی سے۔")}</p>
@@ -541,7 +538,7 @@ const footer = () => `
 <footer class="footer">
   <div class="container footer-grid">
     <div>
-      <div class="brand brand-light">${brandMark(true)}${avatar("ava-nav")}<span class="brand-text"><strong>${esc(agent.name)}</strong><small>Insurance advisory website concept</small></span></div>
+      <div class="brand brand-light">${brandMark(true)}<span class="brand-text"><strong>${esc(agent.name)}</strong><small>Insurance advisory website concept</small></span></div>
       <p class="fine light">${esc(affiliation)}</p>
       ${agent.stateLifeLogo ? `<p class="fine light">The State Life logo is shown only to identify the insurer whose plans are discussed. It does not indicate endorsement by State Life.</p>` : ""}
       <ul class="plain">
@@ -564,7 +561,7 @@ const footer = () => `
 <div class="wa-widget" id="wa-widget">
   <div class="wa-bubble" id="wa-bubble" role="note" hidden>
     <button class="wa-x" id="wa-x" type="button" aria-label="Dismiss greeting">${icon("close")}</button>
-    ${avatar("ava-bubble")}<strong>Assalam o Alaikum!</strong>
+    <strong>Assalam o Alaikum!</strong>
     <p>Not sure which plan suits your family? Ask for a free consultation and an official illustration on WhatsApp.</p>
   </div>
   ${hasWA
@@ -577,7 +574,7 @@ const footer = () => `
   <a class="mb-main" href="#contact">Free Consultation</a>
 </div>
 <dialog id="article-dialog" aria-labelledby="dlg-title"><div class="dlg"><button class="dlg-close" aria-label="Close article" data-close>${icon("close")}</button><div id="dlg-body"></div></div></dialog>
-${agent.demoMode ? `<dialog id="demo-dialog" class="demo-dialog" aria-labelledby="demo-title" aria-describedby="demo-text"><div class="dlg demo-dlg">${avatar("ava-dialog") || `<div class="demo-ic">${icon("doc")}</div>`}<span class="chip">${esc(agent.demoBadge)}</span><h2 id="demo-title">${esc(agent.demoNotice.title)}</h2><p id="demo-text">${esc(agent.demoNotice.text)}</p><button class="btn btn-primary btn-lg btn-block" id="demo-ok" type="button">${esc(agent.demoNotice.button)}</button></div></dialog>` : ""}
+${agent.demoMode ? `<dialog id="demo-dialog" class="demo-dialog" aria-labelledby="demo-title" aria-describedby="demo-text"><div class="dlg demo-dlg"><div class="demo-ic">${icon("doc")}</div><span class="chip">${esc(agent.demoBadge)}</span><h2 id="demo-title">${esc(agent.demoNotice.title)}</h2><p id="demo-text">${esc(agent.demoNotice.text)}</p><button class="btn btn-primary btn-lg btn-block" id="demo-ok" type="button">${esc(agent.demoNotice.button)}</button></div></dialog>` : ""}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>`;
 
 document.getElementById("app").innerHTML =
@@ -903,7 +900,6 @@ if (demoDlg && new URLSearchParams(location.search).get("notice") !== "0") {
   $("#demo-ok").addEventListener("click", () => demoDlg.close());
   demoDlg.addEventListener("cancel", () => {}); // Esc still closes
   demoDlg.showModal();
-  demoDlg.scrollTop = 0; demoDlg.firstElementChild.scrollTop = 0; // open at the top so the photo is visible
   document.body.classList.add("no-scroll");
 }
 

@@ -33,11 +33,8 @@ export function personalise(html, lead, { origin, noTrack }) {
   html = setMeta(html, "og:title", `A website prepared for ${lead.name}`);
   html = setMeta(html, "og:description", desc);
   html = setMeta(html, "og:url", url);
-  // Link-preview picture: the lead's own photo when there is one, else the family photo
-  const photo = lead.photo_url || "";
-  const image = photo.startsWith("data:") ? `${origin}/api/photo?slug=${lead.slug}` : photo || `${origin}/hero-family.jpg`;
-  html = setMeta(html, "og:image", image);
-  html = setMeta(html, "twitter:card", photo ? "summary" : "summary_large_image");
+  html = setMeta(html, "og:image", `${origin}/hero-family.jpg`);
+  html = setMeta(html, "twitter:card", "summary_large_image");
   const boot = `<script>window.__LEAD__=${escJson(publicLead(lead))};${noTrack ? "window.__NOTRACK__=true;" : ""}</script>`;
   return html.replace("</head>", `${boot}\n</head>`);
 }

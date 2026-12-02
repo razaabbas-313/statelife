@@ -767,23 +767,3 @@ blockquote{margin:0 0 14px;font-size:1.02rem}
 @media (max-width:719px){
   .mbar .mb-main{min-width:0;white-space:normal;text-align:center;line-height:1.15;padding-inline:8px;font-size:.82rem}
 }
-
-/* ---- Advisor profile photo, reused across the site ---- */
-.ava{border-radius:50%;object-fit:cover;object-position:50% 20%;flex:none;border:2px solid var(--gold);background:var(--soft)}
-.ava-nav{width:42px;height:42px}
-.ava-hero{display:inline-block;width:34px;height:34px;vertical-align:middle;margin-right:10px}
-.hero-for:has(.ava-hero){padding:5px 18px 5px 6px}
-.ava-bubble{width:46px;height:46px;margin-bottom:8px}
-.ava-dialog{width:76px;height:76px;margin:0 auto 12px;display:block;border-width:3px}
-@media (max-width:719px){.ava-nav{width:36px;height:36px}}
-
-/* header: make room for the avatar so the name is never clipped */
-.site-header .brand:has(.ava-nav){flex-shrink:0;gap:9px}
-@media (min-width:1000px){
-  .site-header .nav:has(.ava-nav) .nav-links a{padding-inline:7px;font-size:.86rem}
-  .site-header .nav:has(.ava-nav) .brand-text small{display:none}
-  .site-header .nav:has(.ava-nav) .nav-cta{padding-inline:14px;font-size:.86rem}
-}
-@media (min-width:1000px) and (max-width:1239px){
-  .site-header .nav:has(.ava-nav) .sl-logo,.site-header .nav:has(.ava-nav) .brand-sep{display:none}
-}

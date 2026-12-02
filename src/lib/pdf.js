@@ -6,7 +6,7 @@ const C = {
   primary: [7, 87, 166], navy: [7, 52, 107], soft: [239, 246, 252], gold: [211, 163, 77],
   text: [23, 43, 77], muted: [90, 105, 130], line: [214, 226, 240], white: [255, 255, 255], pale: [205, 222, 244], ink: [42, 29, 5],
 };
-const W = 210, H = 297, M = 14, CW = W - M * 2, FOOT = 55;
+const W = 210, H = 297, M = 14, CW = W - M * 2, FOOT = 30;
 
 // The built-in PDF fonts only cover Latin text.
 const t = (s) => String(s ?? "").replace(/[–—]/g, "-").replace(/[‘’]/g, "'").replace(/[^\x20-\x7E\xA0-\xFF]/g, "").trim();
@@ -105,42 +105,29 @@ export function buildPdf(jsPDF, { result: r, title, card, logo, photo, date = ne
   y += 25;
   font(8); color(C.text); text("Ask about the loan facility and automatic premium loan, and read the official policy conditions before you decide.", M, y);
 
-  /* ---------- advisor footer (marketing) ---------- */
+  /* ---------- advisor strip: photo, name, then phone / email / address ---------- */
   const top = H - FOOT;
   fill(C.navy); doc.rect(0, top, W, FOOT, "F");
   fill(C.gold); doc.rect(0, top, W, 1.2, "F");
-  let tx = M;
-  // Round profile photo (already cropped to a circle) with a gold ring; initials if there is no photo
-  fill(C.gold); doc.circle(M + 12, top + 19, 12.2, "F");
-  if (photo) doc.addImage(photo, "PNG", M + 0.9, top + 7.9, 22.2, 22.2);
-  else { font(15, true); color(C.ink); text(card.initials, M + 12, top + 21.2, { align: "center" }); }
-  tx = M + 29;
-  const leftW = 112 - tx;
-  color(C.white); fit(card.name, tx, top + 13, leftW, 16, true);
-  color(C.gold); fit(card.role, tx, top + 19, leftW, 8.5, true);
-  color(C.pale); fit("Plan your family's future with confidence.", tx, top + 25, leftW, 8);
-  fit("Free, no-obligation consultation.", tx, top + 29.5, leftW, 8);
+  const cyc = top + FOOT / 2 + 0.6;
+  fill(C.gold); doc.circle(M + 9, cyc, 9.2, "F");
+  if (photo) doc.addImage(photo, "PNG", M + 0.5, cyc - 8.5, 17, 17);
+  else { font(11, true); color(C.ink); text(card.initials, M + 9, cyc + 1.4, { align: "center" }); }
+  color(C.white); fit(card.name, M + 23, cyc - 0.5, 80, 13, true);
+  color(C.gold); fit(card.role, M + 23, cyc + 5, 80, 8);
 
-  const cx = 118;
-  label("Contact me", cx, top + 9, C.gold);
-  let cy = top + 15;
-  const contact = (k, v, url) => {
-    if (!v) return;
-    font(7.5); color(C.pale); text(k, cx, cy);
+  const lines = [
+    card.phone && [card.phone, "tel:" + card.phone.split(" ").join("")],
+    card.email && [card.email, "mailto:" + card.email],
+    card.address && [card.address],
+  ].filter(Boolean);
+  let ly = cyc - (lines.length - 1) * 2.8 + 1.2;
+  lines.forEach(([value, url]) => {
     color(C.white);
-    const w = fit(v, cx + 18, cy, W - M - cx - 18, 9.5, true);
-    if (url) doc.link(cx + 18, cy - 3.5, w, 4.8, { url });
-    cy += 6.2;
-  };
-  contact("Phone", card.phone, card.phone && "tel:" + card.phone.replace(/[^\d+]/g, ""));
-  contact("WhatsApp", card.whatsapp && "+" + card.whatsapp, card.whatsapp && "https://wa.me/" + card.whatsapp);
-  contact("Email", card.email, card.email && "mailto:" + card.email);
-  contact("City", card.city);
-  contact("Website", card.website, card.website && card.websiteUrl);
-  if (cy === top + 15) { color(C.white); font(9, true); text("Ask me for my contact details.", cx, cy); }
-
-  stroke([40, 82, 134], 0.3); doc.line(M, top + 42, W - M, top + 42);
-  color(C.pale); fit(card.services.join("   \xB7   "), W / 2, top + 48.5, CW, 8, true, { align: "center" });
+    const w = fit(value, W - M, ly, 70, 9.5, true, { align: "right" });
+    if (url) doc.link(W - M - w, ly - 3.5, w, 4.8, { url });
+    ly += 5.6;
+  });
 
   return doc;
 }

@@ -68,23 +68,19 @@ body.in-calc .wa-widget,body.in-calc .wa-bubble,body.in-calc .wa-float{opacity:0
 .ill-cover strong{display:block;font-size:1.25rem;color:var(--navy)}
 .ill-cover p{margin:0;font-size:.78rem;color:var(--muted);line-height:1.45}
 
-/* ---------- advisor footer (marketing) ---------- */
-.ill-foot{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px 28px;background:var(--navy);border-top:5px solid var(--gold);color:#fff;padding:26px 30px 18px}
-.ill-who{display:flex;gap:16px;align-items:flex-start;min-width:0}
-.ill-who img,.ill-av{width:76px;height:76px;border-radius:50%;object-fit:cover;flex:none;border:3px solid var(--gold)}
-.ill-av{display:grid;place-items:center;background:var(--gold);color:#2a1d05;font-weight:800;font-size:1.4rem}
-.ill-who strong{display:block;font-size:1.35rem;line-height:1.25;overflow-wrap:anywhere}
-.ill-who em{display:block;font-style:normal;font-weight:700;font-size:.82rem;color:#f2d79b}
-.ill-who p{margin:8px 0 0;font-size:.82rem;color:#cddef4;line-height:1.55}
-.ill-contact{display:grid;gap:6px;align-content:start;min-width:0}
-.ill-contact li{display:grid;grid-template-columns:78px minmax(0,1fr);gap:8px;font-size:.88rem}
-.ill-contact small{color:#cddef4;font-size:.76rem}
-.ill-contact a,.ill-contact span{color:#fff;font-weight:700;text-decoration:none;overflow-wrap:anywhere}
+/* ---------- advisor strip: slim, one row ---------- */
+.ill-foot{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px 24px;background:var(--navy);border-top:4px solid var(--gold);color:#fff;padding:16px 30px}
+.ill-who{display:flex;gap:12px;align-items:center;min-width:0}
+.ill-who img,.ill-av{width:52px;height:52px;border-radius:50%;object-fit:cover;object-position:50% 20%;flex:none;border:2px solid var(--gold)}
+.ill-av{display:grid;place-items:center;background:var(--gold);color:#2a1d05;font-weight:800;font-size:1rem}
+.ill-who strong{display:block;font-size:1.05rem;line-height:1.3;overflow-wrap:anywhere}
+.ill-who em{display:block;font-style:normal;font-size:.76rem;color:#f2d79b}
+.ill-contact{display:grid;gap:3px;min-width:0}
+.ill-contact li{display:flex;align-items:center;gap:8px;font-size:.86rem;font-weight:600;min-width:0}
+.ill-contact .ic{width:1rem;height:1rem;color:var(--gold)}
+.ill-contact a,.ill-contact span{color:#fff;text-decoration:none;overflow-wrap:anywhere}
 .ill-contact a:hover{text-decoration:underline}
-.ill-services{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:0;padding-top:16px;border-top:1px solid rgba(255,255,255,.16)}
-.ill-services span{font-size:.74rem;font-weight:600;border:1px solid rgba(255,255,255,.28);border-radius:var(--radius-pill);padding:4px 12px;color:#e8f1fb}
-.ill-who img{object-position:50% 20%}
-.ill-cta,.ill-calc{display:none}
+.ill-calc{display:none}
 
 /* ---------- phones ---------- */
 @media (max-width:719px){
@@ -135,16 +131,9 @@ body.in-calc .wa-widget,body.in-calc .wa-bubble,body.in-calc .wa-float{opacity:0
   .ill-maturity strong{font-size:1.6rem}
   .ill-cover{grid-template-columns:minmax(0,1fr);gap:8px}
 
-  /* advisor card: centred, with big tap targets */
-  .ill-foot{grid-template-columns:minmax(0,1fr);gap:16px;padding:24px 14px 18px;text-align:center}
-  .ill-who{flex-direction:column;align-items:center;gap:10px}
-  .ill-who img,.ill-av{width:96px;height:96px;font-size:1.6rem}
-  .ill-who p{margin-top:6px}
-  .ill-cta{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
-  .ill-contact{gap:0;text-align:left}
-  .ill-contact li{grid-template-columns:76px minmax(0,1fr);align-items:center;padding:9px 0;border-top:1px solid rgba(255,255,255,.12)}
-  .ill-services{padding-top:14px}
-  .ill-services span{font-size:.7rem;padding:4px 10px}
+  .ill-foot{flex-direction:column;align-items:flex-start;gap:10px;padding:14px}
+  .ill-contact{gap:6px;width:100%;padding-top:10px;border-top:1px solid rgba(255,255,255,.16)}
+
 }
 
 /* ---------- result actions: two equal buttons ---------- */
