@@ -101,6 +101,31 @@ body.in-calc .wa-widget,body.in-calc .wa-bubble,body.in-calc .wa-float{opacity:0
   .ill-line li::after{left:0;top:3px}
 }
 
+/* ---------- language choice + Urdu (right-to-left) sheet ---------- */
+.ill-lang{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:340px}
+.ill-lang .ill-plan span{min-height:52px}
+.ill-lang .ur{line-height:2}
+.ill-sheet[dir="rtl"]{font-family:"Noto Nastaliq Urdu",var(--font);line-height:2.1}
+.ill-sheet[dir="rtl"] *{letter-spacing:0!important;text-transform:none!important}
+.ill-sheet[dir="rtl"] :is(h3,h4,strong,b,dd,dt,small,td,th,p,em,li,span){line-height:2.1}
+.ill-sheet[dir="rtl"] :is(h3,h4){font-family:inherit}
+.ill-sheet[dir="rtl"] .ill-band{text-align:left}
+.ill-sheet[dir="rtl"] .ill-parties div:last-child{text-align:left}
+.ill-sheet[dir="rtl"] .ill-table th{text-align:right}
+.ill-sheet[dir="rtl"] .ill-table th:last-child,.ill-sheet[dir="rtl"] .ill-table td:last-child{text-align:left}
+.ill-sheet[dir="rtl"] .ill-facts dd{font-size:1rem}
+.ill-sheet[dir="rtl"] :is(.ill-parties small,.ill-facts dt,.ill-payget small,.ill-cover small,.ill-who b){font-size:.88rem}
+.ill-sheet[dir="rtl"] :is(.ill-note,.ill-cover p,.ill-line small,.ill-line em,.ill-who em){font-size:.86rem}
+.ill-sheet[dir="rtl"] .ill-cover div{border-left-width:1px;border-right:4px solid var(--primary)}
+.ill-sheet[dir="rtl"] .ill-contact{padding:0 24px 0 0;border-left:0;border-right:1px solid #cfdfef}
+@media (max-width:719px){
+  .ill-sheet[dir="rtl"] .ill-facts dd{text-align:left}
+  .ill-sheet[dir="rtl"] .ill-line li{align-items:flex-start;text-align:right;padding:0 30px 16px 0}
+  .ill-sheet[dir="rtl"] .ill-line li::before{left:auto!important;right:6px!important}
+  .ill-sheet[dir="rtl"] .ill-line li::after{left:auto;right:0}
+  .ill-sheet[dir="rtl"] .ill-contact{padding:12px 0 0;border-right:0}
+}
+
 /* ---------- advisor card (matches the PDF) ---------- */
 .ill-foot{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px 24px;margin:8px 30px 24px;padding:18px 20px;background:var(--soft);border-radius:var(--radius-md)}
 .ill-who{display:flex;gap:14px;align-items:center;min-width:0}
@@ -185,3 +210,6 @@ body.in-calc .wa-widget,body.in-calc .wa-bubble,body.in-calc .wa-float{opacity:0
   .ill-acts{flex-direction:column}
   .ill-dl.btn{width:100%;min-height:52px;font-size:1rem}
 }
+
+/* language buttons stay side by side on every screen */
+.ill-lang .ill-plan{grid-column:auto!important}

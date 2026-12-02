@@ -3,6 +3,8 @@
 import "../styles/calculator.css";
 import { PLANS, illustrate, rs, MIN_AGE, MAX_AGE } from "./illustration.js";
 import { buildPdf, pdfName } from "./pdf.js";
+import { STRINGS } from "./i18n.js";
+import { canvasDocFor } from "./canvasdoc.js";
 import { esc, icon, waIcon, waDigits } from "./util.js";
 
 const QUICK = [[300000, "3 Lac"], [500000, "5 Lac"], [1000000, "10 Lac"], [2000000, "20 Lac"]];
@@ -46,6 +48,13 @@ export const calculatorSection = (agent) => `
           <div class="ill-quick">${QUICK.map(([v, l]) => `<button type="button" data-sum="${v}" aria-pressed="${v === 500000}">${l}</button>`).join("")}</div>
         </div>
       </fieldset>
+      <fieldset>
+        <legend>Illustration language</legend>
+        <div class="ill-lang">
+          <label class="ill-plan"><input type="radio" name="ill-lang" value="en" checked /><span><strong>English</strong></span></label>
+          <label class="ill-plan"><input type="radio" name="ill-lang" value="ur" /><span><strong class="ur" lang="ur">اردو</strong></span></label>
+        </div>
+      </fieldset>
       <p class="ill-err" id="ill-err" role="alert"></p>
       <button class="btn btn-primary btn-lg btn-block" type="submit">Generate illustration ${icon("arrow")}</button>
       <p class="ill-priv">The client's name and age stay on this device. Takaful plans are coming soon.</p>
@@ -55,8 +64,8 @@ export const calculatorSection = (agent) => `
   </div>
 </section>`;
 
-function resultView(r, title, agent, card) {
-  const date = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+function resultView(r, title, agent, card, lang) {
+  const s = STRINGS[lang], money = s.money, o = r.outlook;
   return `
   <div class="ill-toolbar">
     <button type="button" class="ill-back" data-ill="edit">${icon("back")} Edit details</button>
@@ -68,60 +77,60 @@ function resultView(r, title, agent, card) {
   <p class="ill-hint" id="ill-hint" role="status"></p>
   <p class="ill-err" id="ill-pdf-err" role="alert"></p>
 
-  <article class="ill-card ill-sheet">
+  <article class="ill-card ill-sheet" lang="${s.code}" dir="${s.dir}">
     <header class="ill-band">
       ${agent.stateLifeLogo ? `<span class="ill-logo"><img src="${esc(agent.stateLifeLogo)}" alt="State Life logo" /></span>` : "<span></span>"}
-      <div><h3>${r.plan.takaful ? "Takaful" : "Policy"} Illustration</h3><p>${date}</p></div>
+      <div><h3>${s.docTitle(r.plan.takaful)}</h3><p>${s.date(new Date())}</p></div>
     </header>
     <div class="ill-body">
       <div class="ill-parties">
-        <div><small>Prepared for</small><strong>${esc(title)} ${esc(r.name)}</strong></div>
-        <div><small>Prepared by</small><strong>${esc(card.name)}</strong></div>
+        <div><small>${s.preparedFor}</small><strong>${esc(s.person(title, r.name))}</strong></div>
+        <div><small>${s.preparedBy}</small><strong>${esc(card.name)}</strong></div>
       </div>
       <dl class="ill-facts">
-        <div><dt>Plan</dt><dd>${esc(r.plan.label)}</dd></div>
-        <div><dt>Age</dt><dd>${r.age} years</dd></div>
-        <div><dt>Sum assured</dt><dd>${rs(r.sum)}</dd></div>
-        <div class="hl"><dt>Annual premium (approx.)</dt><dd>${rs(r.premium)}</dd></div>
+        <div><dt>${s.plan}</dt><dd>${esc(s.planName(r.plan))}</dd></div>
+        <div><dt>${s.age}</dt><dd>${s.years(r.age)}</dd></div>
+        <div><dt>${s.sum}</dt><dd>${money(r.sum)}</dd></div>
+        <div class="hl"><dt>${s.premium}</dt><dd>${money(r.premium)}</dd></div>
       </dl>
-      <p class="ill-spread">That is about <strong>${rs(r.outlook.perMonth)}</strong> a month, or <strong>${rs(r.outlook.perDay)}</strong> a day <small>(yearly premium divided up, for comparison only)</small></p>
+      <p class="ill-spread">${s.spread(`<strong>${money(o.perMonth)}</strong>`, `<strong>${money(o.perDay)}</strong>`)}</p>
 
-      <h4><span>1</span> ${r.bonus ? "Bonus schedule and maturity" : "Benefits"}</h4>
+      <h4><span>1</span> ${r.bonus ? s.bonusTitle : s.benefits}</h4>
       ${r.bonus ? `
       <table class="ill-table">
-        <thead><tr><th scope="col">Period</th><th scope="col">Per year × years</th><th scope="col">Amount</th></tr></thead>
-        <tbody>${r.bonus.rows.map((b) => `<tr><td>${esc(b.label)}<small class="ill-calc">${comma(b.perYear)} × ${b.years}</small></td><td>${comma(b.perYear)} × ${b.years}</td><td>${rs(b.total)}</td></tr>`).join("")}
-          <tr class="ill-tr-total"><td>Total bonuses</td><td></td><td>${rs(r.bonus.total)}</td></tr>
-          <tr class="ill-tr-total"><td>Sum assured</td><td></td><td>${rs(r.sum)}</td></tr></tbody>
+        <thead><tr><th scope="col">${s.period}</th><th scope="col">${s.perYear}</th><th scope="col">${s.amount}</th></tr></thead>
+        <tbody>${r.bonus.rows.map((b) => `<tr><td>${esc(s.row(b))}<small class="ill-calc"><bdi>${comma(b.perYear)} × ${b.years}</bdi></small></td><td><bdi>${comma(b.perYear)} × ${b.years}</bdi></td><td>${money(b.total)}</td></tr>`).join("")}
+          <tr class="ill-tr-total"><td>${s.totalBonus}</td><td></td><td>${money(r.bonus.total)}</td></tr>
+          <tr class="ill-tr-total"><td>${s.sum}</td><td></td><td>${money(r.sum)}</td></tr></tbody>
       </table>
-      <div class="ill-maturity"><span>Illustrated maturity value${r.outlook.maturityYear ? ` in ${r.outlook.maturityYear}, at age ${r.outlook.ageAtMaturity}` : ""}</span><strong>${rs(r.bonus.maturity)}</strong></div>
-      <p class="ill-note">Current bonus rates are used. Future bonuses depend on future actuarial valuation and are not guaranteed.</p>`
-      : `<p class="ill-note">Bonus figures are not shown for this plan.</p>`}
+      <div class="ill-maturity"><span>${s.maturityValue(o.maturityYear, o.ageAtMaturity)}</span><strong>${money(r.bonus.maturity)}</strong></div>
+      <p class="ill-note">${s.bonusNote}</p>`
+      : `<p class="ill-note">${s.noBonus}</p>`}
 
-      ${r.outlook.timeline.length ? `
-      <h4><span>2</span> ${r.outlook.totalPaid ? "What you pay and what you get" : "Your policy timeline"}</h4>
-      ${r.outlook.totalPaid ? `<div class="ill-payget">
-        <div><small>You pay over ${r.outlook.payYears} years (approx.)</small><strong>${rs(r.outlook.totalPaid)}</strong></div>
-        <div class="get"><small>You could receive at maturity</small><strong>${rs(r.bonus.maturity)}</strong></div>
+      ${o.timeline.length ? `
+      <h4><span>2</span> ${o.totalPaid ? s.payGetTitle : s.timelineTitle}</h4>
+      ${o.totalPaid ? `<div class="ill-payget">
+        <div><small>${s.youPay(o.payYears)}</small><strong>${money(o.totalPaid)}</strong></div>
+        <div class="get"><small>${s.youGet}</small><strong>${money(r.bonus.maturity)}</strong></div>
       </div>` : ""}
-      <ol class="ill-line">${r.outlook.timeline.map((p) => `<li><b>${p.title}</b><small>${p.year} · age ${p.age}</small><strong>${rs(p.amount)}</strong><em>${p.caption}</em></li>`).join("")}</ol>` : ""}
+      <ol class="ill-line">${o.timeline.map((p) => `<li><b>${s.point(p)}</b><small>${s.pointWhen(p)}</small><strong>${money(p.amount)}</strong><em>${s.caption(p)}</em></li>`).join("")}</ol>` : ""}
 
-      <h4><span>${r.outlook.timeline.length ? 3 : 2}</span> Your family's protection</h4>
+      <h4><span>${o.timeline.length ? 3 : 2}</span> ${s.protection}</h4>
       <div class="ill-cover">
-        <div><small>On death during the term</small><strong>${rs(r.sum)}</strong><p>Sum assured${r.bonus ? " plus bonuses" : ""}, as per policy terms</p></div>
-        <div><small>On accidental death</small><strong>${rs(r.sum * 2)}</strong><p>Only with the ADB rider at extra premium</p></div>
+        <div><small>${s.onDeath}</small><strong>${money(r.sum)}</strong><p>${s.deathSub(!!r.bonus)}</p></div>
+        <div><small>${s.onAccident}</small><strong>${money(r.sum * 2)}</strong><p>${s.accidentSub(!!r.bonus)}</p></div>
       </div>
-      <p class="ill-note">Ask about the loan facility and automatic premium loan, and read the official policy conditions before you decide.</p>
+      <p class="ill-note">${s.advice}</p>
     </div>
 
     <footer class="ill-foot">
       <div class="ill-who">
         ${card.photo ? `<img src="${esc(card.photo)}" alt="" />` : `<span class="ill-av">${esc(card.initials)}</span>`}
-        <div><b>Your insurance advisor</b><strong>${esc(card.name)}</strong><em>${esc(card.role)}</em></div>
+        <div><b>${s.advisor}</b><strong>${esc(card.name)}</strong><em>${esc(s.role(card.role))}</em></div>
       </div>
       <ul class="ill-contact">
-        ${card.phone ? `<li>${icon("phone")}<a href="tel:${esc(card.phone.split(" ").join(""))}">${esc(card.phone)}</a></li>` : ""}
-        ${card.email ? `<li>${icon("mail")}<a href="mailto:${esc(card.email)}">${esc(card.email)}</a></li>` : ""}
+        ${card.phone ? `<li>${icon("phone")}<a href="tel:${esc(card.phone.split(" ").join(""))}" dir="ltr">${esc(card.phone)}</a></li>` : ""}
+        ${card.email ? `<li>${icon("mail")}<a href="mailto:${esc(card.email)}" dir="ltr">${esc(card.email)}</a></li>` : ""}
         ${card.address ? `<li>${icon("pin")}<span>${esc(card.address)}</span></li>` : ""}
       </ul>
     </footer>
@@ -156,7 +165,7 @@ export function initCalculator(agent, { track }) {
   const $ = (id) => document.getElementById(id);
   const section = $("illustration"), out = $("ill-out"), err = $("ill-err"), sumEl = $("ill-sum");
   const card = advisorCard(agent);
-  let last = null; // { r, title }
+  let last = null; // { r, title, lang }
   let pdfPromise = null;
 
   // Keep the floating WhatsApp bubble from covering the calculator
@@ -187,9 +196,10 @@ export function initCalculator(agent, { track }) {
     try {
       r = illustrate({ name: $("ill-name").value, age: Number($("ill-age").value), planId: form.querySelector('[name="ill-plan"]:checked')?.value, sum: Number(digits()) });
     } catch (x) { err.textContent = x.message; return; }
-    last = { r, title };
+    const lang = form.querySelector('[name="ill-lang"]:checked')?.value === "ur" ? "ur" : "en";
+    last = { r, title, lang };
     pdfPromise = null;
-    out.innerHTML = resultView(r, title, agent, card);
+    out.innerHTML = resultView(r, title, agent, card, lang);
     show(true);
     out.focus({ preventScroll: true });
     toTop();
@@ -200,7 +210,9 @@ export function initCalculator(agent, { track }) {
   // Build the PDF once per result (the library is only downloaded when first needed)
   const makePdf = () => (pdfPromise ||= (async () => {
     const [{ jsPDF }, logo, photo] = await Promise.all([import("jspdf"), toDataUrl(agent.stateLifeLogo), toDataUrl(card.photo, true)]);
-    return buildPdf(jsPDF, { result: last.r, title: last.title, card, logo, photo });
+    const { r, title, lang } = last;
+    const Doc = lang === "ur" ? await canvasDocFor(jsPDF, [logo, photo]) : jsPDF;
+    return buildPdf(Doc, { result: r, title, card, logo, photo, lang });
   })().catch((e) => { pdfPromise = null; throw e; }));
 
   const canShareFile = () => { try { return !!navigator.canShare?.({ files: [new File([""], "x.pdf", { type: "application/pdf" })] }); } catch { return false; } };
@@ -219,9 +231,9 @@ export function initCalculator(agent, { track }) {
     el.disabled = true;
     try {
       const doc = await makePdf();
-      if (share) await navigator.share({ files: [new File([doc.output("blob")], pdfName(last.r), { type: "application/pdf" })] });
+      if (share) await navigator.share({ files: [new File([doc.output("blob")], pdfName(last.r, last.lang), { type: "application/pdf" })] });
       else {
-        doc.save(pdfName(last.r));
+        doc.save(pdfName(last.r, last.lang));
         if (act === "wa") {
           const url = "https://wa.me/?text=" + encodeURIComponent(`Your ${last.r.plan.takaful ? "Takaful" : "policy"} illustration from ${card.name} is attached.`);
           if (chat) chat.location.href = url;

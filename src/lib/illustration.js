@@ -43,15 +43,15 @@ export function illustrate({ name, age, planId, sum, year = new Date().getFullYe
   if (plan.bonus) {
     const rows = plan.bonus.bands.map((b) => {
       const years = b.to - b.from + 1, perYear = Math.round(b.rate * per);
-      return { label: `Years ${b.from}–${b.to}`, perYear, years, total: Math.round(b.rate * per * years) };
+      return { kind: "band", from: b.from, to: b.to, label: `Years ${b.from}–${b.to}`, perYear, years, total: Math.round(b.rate * per * years) };
     });
     const t = plan.bonus.terminal;
-    if (t) rows.push({ label: "Terminal bonus (at maturity)", perYear: Math.round(t.rate * per), years: t.years, total: Math.round(t.rate * per * t.years) });
+    if (t) rows.push({ kind: "terminal", label: "Terminal bonus (at maturity)", perYear: Math.round(t.rate * per), years: t.years, total: Math.round(t.rate * per * t.years) });
     const loyalty = Math.round(plan.bonus.loyalty * per);
-    rows.push({ label: "Loyalty terminal bonus (at maturity)", perYear: loyalty, years: 1, total: loyalty });
+    rows.push({ kind: "loyalty", label: "Loyalty terminal bonus (at maturity)", perYear: loyalty, years: 1, total: loyalty });
     if (plan.bonus.special) {
       const sp = Math.round(rows.reduce((x, r) => x + r.total, 0) * plan.bonus.special);
-      rows.push({ label: "One-time special bonus (50%)", perYear: sp, years: 1, total: sp });
+      rows.push({ kind: "special", label: "One-time special bonus (50%)", perYear: sp, years: 1, total: sp });
     }
     const total = rows.reduce((x, r) => x + r.total, 0);
     bonus = { rows, total, maturity: s + total };
@@ -69,13 +69,13 @@ export function illustrate({ name, age, planId, sum, year = new Date().getFullYe
     timeline: [],
   };
   if (bonus && plan.term) {
-    outlook.timeline.push({ year, age: a, title: "Today", amount: s, caption: "life cover starts" });
+    outlook.timeline.push({ kind: "today", year, age: a, title: "Today", amount: s, caption: "life cover starts" });
     let soFar = 0;
     plan.bonus.bands.forEach((b, i) => {
       soFar += bonus.rows[i].total;
-      if (b.to < plan.term) outlook.timeline.push({ year: year + b.to, age: a + b.to, title: `Year ${b.to}`, amount: soFar, caption: "bonus so far" });
+      if (b.to < plan.term) outlook.timeline.push({ kind: "year", atYear: b.to, year: year + b.to, age: a + b.to, title: `Year ${b.to}`, amount: soFar, caption: "bonus so far" });
     });
-    outlook.timeline.push({ year: maturityYear, age: a + plan.term, title: "Maturity", amount: bonus.maturity, caption: "maturity value" });
+    outlook.timeline.push({ kind: "maturity", year: maturityYear, age: a + plan.term, title: "Maturity", amount: bonus.maturity, caption: "maturity value" });
   }
 
   return {
