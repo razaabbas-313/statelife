@@ -71,7 +71,7 @@ function engagement(l) {
   return { key: "opened", label: "Opened", rank: 1 };
 }
 const STATUSES = [["new", "New"], ["sent", "Link sent"], ["replied", "Replied"], ["won", "Won"], ["lost", "Lost"]];
-const ACT = { act_whatsapp: "Tapped WhatsApp", act_call: "Tapped Call", act_email: "Tapped Email", act_form: "Submitted the consultation form", act_finder: "Used the plan finder" };
+const ACT = { act_whatsapp: "Tapped WhatsApp", act_call: "Tapped Call", act_email: "Tapped Email", act_form: "Submitted the consultation form", act_finder: "Used the plan finder", act_illustration: "Generated a policy illustration" };
 const SECTION = { solutions: "Insurance Solutions", takaful: "Tayyab Takaful", finder: "Plan Finder", advisor: "About Advisor", how: "How It Works", premium: "Premium info", faq: "FAQs", contact: "Contact form" };
 
 /* ============================ state ============================ */
@@ -244,12 +244,46 @@ function leadForm(l = {}) {
     <div class="field"><label for="f-wa">WhatsApp number</label><input id="f-wa" inputmode="tel" placeholder="0300 1234567" value="${esc(l.whatsapp ? "+" + l.whatsapp : "")}" /></div>
     <div class="field"><label for="f-city">City <span class="opt">(optional)</span></label><input id="f-city" maxlength="60" placeholder="Lahore" value="${esc(l.city || "")}" /></div>
   </div>
-  <div class="grid2">
-    <div class="field"><label for="f-email">Email <span class="opt">(optional)</span></label><input id="f-email" type="email" maxlength="120" value="${esc(l.email || "")}" /></div>
-    <div class="field"><label for="f-photo">Photo URL <span class="opt">(optional)</span></label><input id="f-photo" type="url" placeholder="https://…" value="${esc(l.photo_url || "")}" /></div>
+  <div class="field"><label for="f-email">Email <span class="opt">(optional)</span></label><input id="f-email" type="email" maxlength="120" value="${esc(l.email || "")}" /></div>
+  <div class="field"><label for="f-photo-file">Profile photo <span class="opt">(optional — shown on the website and illustration PDF)</span></label>
+    <div class="photo-pick">
+      <span class="av lg" id="photo-pv">${l.photo_url ? `<img src="${esc(l.photo_url)}" alt="">` : "?"}</span>
+      <input id="f-photo-file" type="file" accept="image/*" />
+      <button type="button" class="btn btn-ghost btn-sm" data-photo-clear>Remove</button>
+    </div>
+    <input id="f-photo" type="hidden" value="${esc(l.photo_url || "")}" />
   </div>
   <div class="field"><label for="f-notes">Private notes <span class="opt">(never shown on the demo)</span></label><textarea id="f-notes" maxlength="1000">${esc(l.notes || "")}</textarea></div>`;
 }
+/* Photo upload: cropped to 4:5 and shrunk in the browser (about 20–40 KB) before saving. */
+const shrinkPhoto = (file) => new Promise((resolve, reject) => {
+  const url = URL.createObjectURL(file), img = new Image();
+  img.onload = () => {
+    const W = 360, H = 450, scale = Math.max(W / img.width, H / img.height);
+    const c = Object.assign(document.createElement("canvas"), { width: W, height: H });
+    const x = c.getContext("2d");
+    x.fillStyle = "#fff"; x.fillRect(0, 0, W, H);
+    x.drawImage(img, (W - img.width * scale) / 2, (H - img.height * scale) * 0.2, img.width * scale, img.height * scale);
+    URL.revokeObjectURL(url);
+    resolve(c.toDataURL("image/jpeg", 0.82));
+  };
+  img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("That file isn't a readable image.")); };
+  img.src = url;
+});
+function setPhoto(value) {
+  $("#f-photo").value = value;
+  $("#photo-pv").innerHTML = value ? `<img src="${esc(value)}" alt="">` : "?";
+}
+document.addEventListener("change", async (e) => {
+  if (e.target.id !== "f-photo-file" || !e.target.files[0]) return;
+  try { setPhoto(await shrinkPhoto(e.target.files[0])); $("#lead-err").textContent = ""; }
+  catch (err) { $("#lead-err").textContent = err.message; }
+});
+document.addEventListener("click", (e) => {
+  if (!e.target.closest("[data-photo-clear]")) return;
+  setPhoto(""); $("#f-photo-file").value = "";
+});
+
 const readForm = () => ({
   name: $("#f-name").value, whatsapp: $("#f-wa").value, city: $("#f-city").value,
   email: $("#f-email").value, photo_url: $("#f-photo").value, notes: $("#f-notes").value,

@@ -160,3 +160,5 @@ tbody tr:last-child td{border-bottom:0}
   .drawer{max-width:none;padding:18px;border-radius:0}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.photo-pick{display:flex;align-items:center;gap:10px}
+.photo-pick input[type=file]{flex:1;min-width:0;padding:8px 10px;font-size:.85rem}

@@ -114,7 +114,13 @@ export function displayPhone(wa) {
 
 const clip = (v, n) => String(v ?? "").trim().slice(0, n);
 const httpUrl = (v) => { const s = clip(v, 500); return /^https?:\/\/\S+$/i.test(s) ? s : ""; };
-const emailOk = (v) => { const s = clip(v, 120); return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s) ? s : ""; };
+// A photo is either a web link or a small image uploaded from the dashboard (stored inline as base64).
+const photoValue = (v) => {
+  const s = String(v ?? "").trim();
+  if (!s.startsWith("data:")) return httpUrl(s);
+  return s.length <= 150000 && /^data:image\/(jpeg|png);base64,[A-Za-z0-9+/]+=*$/.test(s) ? s : "";
+};
+const emailOk =(v) => { const s = clip(v, 120); return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s) ? s : ""; };
 
 /** Validates + normalises user input. Returns { value } or { error }. */
 export function cleanLead(input, { partial = false } = {}) {
@@ -137,7 +143,7 @@ export function cleanLead(input, { partial = false } = {}) {
     if (e && !emailOk(e)) return { error: "Email address looks invalid." };
     out.email = e;
   }
-  if (!partial || "photo_url" in input) out.photo_url = httpUrl(input.photo_url);
+  if (!partial || "photo_url" in input) out.photo_url = photoValue(input.photo_url);
   if (!partial || "notes" in input) out.notes = clip(input.notes, 1000);
   if ("status" in input) {
     if (!["new", "sent", "replied", "won", "lost"].includes(input.status)) return { error: "Invalid status." };
